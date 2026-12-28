@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src https:; base-uri 'none'">
+<title>Deadlock FM</title>
+<style>
+html,body,button{width:100%;height:100%;margin:0;overflow:hidden}
+button{background:#10151e;color:#ffd67a;border:1px solid #ad9248;border-radius:6px;font:bold 13px system-ui;cursor:pointer}
+</style>
+<button id="status">FM · нет станции</button>
+<script>
+const statusButton = document.getElementById('status');
+let audio = null, station = '', volume = 0, retryTimer, watchdog, fadeTimer, retries = 0;
+function show(text) { statusButton.textContent = text; }
+function stop() {
+  clearInterval(fadeTimer);
+  clearTimeout(retryTimer);
+  clearTimeout(watchdog);
+  const old = audio;
+  audio = null;
+  if (old) { old.pause(); old.removeAttribute('src'); old.load(); }
+}
+function setVolume(fade = false) {
+  clearInterval(fadeTimer);
+  const target = Math.pow(volume / 100, 1.8);
+  audio.muted = volume === 0;
+  if (!fade || !volume || audio.paused) { audio.volume = target; return; }
+  const start = audio.volume, since = performance.now();
+  const duration = target < start ? 180 : 500;
+  fadeTimer = setInterval(() => {
+    const progress = Math.min(1, (performance.now() - since) / duration);
+    audio.volume = progress === 1 ? target : start + (target - start) * progress;
+    if (progress === 1) clearInterval(fadeTimer);
+  }, 25);
+}
+function retry() {
+  stop();
+  if (!station) return;
+  if (retries >= 5) { show('↻ Нет сигнала · повторить'); return; }
+  const delay = 2 ** retries++;
+  show('↻ Повтор через ' + delay + ' с');
+  retryTimer = setTimeout(connect, delay * 1000);
+}
+function connect() {
+  stop();
+  if (!station) return;
+  const current = audio = new Audio();
+  setVolume(); // Apply gain before assigning src, including after a full navigation.
+  function listen(event, fn) {
+    current.addEventListener(event, () => { if (audio === current) fn(); });
+  }
+  function waiting() {
+    show('FM · Подключение…');
+    clearTimeout(watchdog);
+    watchdog = setTimeout(retry, 15000);
+  }
+  listen('waiting', waiting);
+  listen('playing', () => {
+    clearTimeout(watchdog);
+    retries = 0;
+    show('FM · В эфире · ' + volume + '%');
+  });
+  listen('error', retry);
+  listen('ended', retry);
+  waiting();
+  current.src = station;
+  const result = current.play();
+  if (result) result.catch(err => {
+    if (audio !== current) return;
+    if (err.name !== 'NotAllowedError') { retry(); return; }
+    stop();
+    show('▶ Нажмите для запуска');
+  });
+}
+function apply() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const next = params.get('u') || '';
+  const value = params.get('v');
+  if (!/^https:\/\/[^\s]+$/.test(next) || !/^\d{1,3}$/.test(value) || Number(value) > 100) {
+    station = '';
+    stop();
+    show('FM · нет станции');
+    return;
+  }
+  volume = Number(value);
+  if (next === station) {
+    if (audio) {
+      setVolume(true);
+      if (!audio.paused && audio.readyState >= 3) show('FM · В эфире · ' + volume + '%');
+    }
+    return;
+  }
+  station = next;
+  retries = 0;
+  connect();
+}
+statusButton.onclick = () => { retries = 0; connect(); };
+window.addEventListener('hashchange', apply);
+window.addEventListener('pagehide', () => { station = ''; stop(); });
+window.addEventListener('pageshow', apply);
+apply();
+</script>
+</html>

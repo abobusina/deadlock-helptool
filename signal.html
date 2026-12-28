@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://api.deadlock-api.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Сигнал / Deadlock — 01</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#102c27;--paper:#f5e6c4;--red:#b73d24;--jade:#097359;--mono:Consolas,'Courier New',monospace;--sans:'Trebuchet MS','Segoe UI',sans-serif}
+body{margin:0;color:var(--ink);font:15px var(--sans);background:repeating-linear-gradient(135deg,#ffffff04 0 1px,transparent 1px 7px),radial-gradient(ellipse at top,#245047,#081915 88%);min-height:100vh;display:grid;place-items:center;padding:28px 12px}
+main{width:min(850px,100%);min-width:0;background:repeating-linear-gradient(0deg,#44250304 0 1px,transparent 1px 4px),var(--paper);box-shadow:0 30px 90px #0007,inset 0 0 70px #ba632010;position:relative;padding:20px 26px;isolation:isolate}
+main:before,main:after{content:'';position:absolute;left:0;right:0;height:6px;z-index:-1;background:radial-gradient(circle at 6px 0,#142e28 3px,transparent 3.5px) repeat-x;background-size:12px 6px}main:before{top:0}main:after{bottom:0;transform:rotate(180deg)}
+header,footer,.flex,.teams,.picks button,.order{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:4px double;margin-bottom:14px;padding-bottom:9px}header svg{width:53px;height:53px;flex:none}h1{font:900 39px/.96 Georgia,serif;letter-spacing:-2px;margin:0;text-transform:uppercase}small,.cap,button,footer{font:700 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}.cap{color:var(--jade)}#status{display:block;font-size:11px;letter-spacing:0;text-align:right;max-width:220px;color:var(--jade)}#status[data-off]{color:var(--red)}
+button,select{background:transparent;color:inherit;border:1px solid;cursor:pointer;border-radius:0}button{padding:6px 10px}button:hover,button:focus-visible,button.on{background:var(--ink);color:var(--paper)}button:disabled{opacity:.55;cursor:wait}button:focus-visible,select:focus-visible{outline:2px solid #e37228;outline-offset:2px}
+.teams label{width:44%;display:grid;gap:5px;min-width:0;color:var(--jade)}.teams label:last-child{color:var(--red);text-align:right}select{width:100%;min-width:0;border:0;border-bottom:2px solid;font:900 clamp(18px,3.7vw,32px)/1.2 Georgia,serif;padding:4px 0 7px}option{color:var(--ink);background:var(--paper);font:15px var(--sans)}#flip{border:1px solid;border-radius:50%;font:22px/1 var(--sans);width:39px;height:39px;flex:none;padding:0;transform:rotate(-15deg)}
+.face{padding:12px 0 14px}.face strong{font:bold clamp(30px,7.6vw,74px)/1 Georgia,serif;letter-spacing:-.06em;color:var(--jade);font-variant-numeric:tabular-nums}.face strong:last-child{color:var(--red)}#count{text-align:center;font:700 15px var(--mono)}.track{height:17px;position:relative;margin:12px 0 6px;background:var(--red);border-block:3px double var(--paper)}#rail{background:var(--jade);height:100%;width:50%;border-right:3px solid var(--paper)}.track:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0 calc(5% - 1px),#f5e6c478 calc(5% - 1px) 5%)}.track:after{content:'';position:absolute;inset:-6px 50% -6px auto;width:2px;background:var(--ink)}
+.caption{text-align:center;font:12px/1.4 var(--mono)}.sheet{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-block:1px dashed #102c2777;padding:15px 0 13px}h2{margin:0 0 6px;background:var(--ink);color:var(--paper);padding:6px 9px;font:bold 13px var(--mono);letter-spacing:.06em;text-transform:uppercase}.picks button,.order{width:100%;border:0;border-bottom:1px solid #102c2738;padding:9px 4px;letter-spacing:0;text-align:left;text-transform:none;font:700 14px var(--sans)}.picks button b,.order b{font:700 13px var(--mono);margin-left:auto}.picks button i,.order i{font:normal 11px var(--mono);opacity:.8}p{font-size:12px;line-height:1.4;margin:8px 0 0}#load{width:100%;font-size:12px;margin-top:8px;padding:12px 5px;background:var(--red);color:#fff6db;border:0}#load:hover{background:var(--ink)}footer{padding-top:13px;font-size:11px}.barcode{height:24px;width:104px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 8px,var(--ink) 8px 13px,transparent 13px 15px)}[hidden]{display:none!important}#tabs{display:none}#fatal{color:var(--red);font-weight:bold}
+@media(max-width:650px){body{padding:10px;align-items:start}main{padding:15px}.sheet{grid-template-columns:1fr;gap:15px}h1{font-size:27px}header svg{width:32px;height:32px}small,.cap{font-size:10px}#status{font-size:10px;max-width:121px}#count{font-size:12px}.caption{font-size:11px}.barcode{width:45px}.flex{gap:5px}#flip{width:28px;height:28px;font-size:17px}select{font-size:16px}.face{padding:9px 0}.picks button,.order{font-size:13px}}
+body.embed{padding:0;display:block;background:var(--paper)}.embed main{width:100%;padding:10px;box-shadow:none}.embed header{padding-bottom:5px;margin-bottom:5px}.embed h1{font-size:23px}.embed header svg{width:28px;height:28px}.embed .sheet{display:block;padding:6px 0}.embed h2,.embed .barcode,.embed .cap{display:none}.embed #tabs{display:flex;gap:0}.embed #tabs button{flex:1;padding:5px 1px;font-size:11px}.embed .picks button,.embed .order{padding:6px 3px}.embed footer{padding-top:6px;font-size:10px}.embed .track{margin:7px 0 3px}.embed footer button{padding:3px;font-size:10px}.embed p{font-size:11px}.embed .teams label{gap:0}.embed #load{padding:8px}
+</style>
+<main>
+ <header><div class="flex"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M30 2 58 30 30 58 2 30Z M30 10 50 30 30 50 10 30Z"/><path d="M3 30H57 M30 2V58"/><circle cx="30" cy="30" r="11" fill="#f5e6c4"/><path d="M30 21 35 30 30 39 25 30Z" fill="#b73d24" stroke="none"/></svg><div><h1 id="brand">Сигнал</h1><div class="cap" id="issue"></div></div></div><span id="status" role="status">Deadlock API</span></header>
+ <div id="fatal" role="alert"></div>
+ <section id="board" hidden>
+  <div class="teams"><label><small id="your"></small><select id="me"></select></label><button id="flip">⇄</button><label><small id="their"></small><select id="vs"></select></label></div>
+  <div class="face"><div class="flex"><strong id="left">—</strong><div id="count"></div><strong id="right">—</strong></div><div class="track"><div id="rail"></div></div><div class="caption" id="caption"></div></div>
+  <div id="tabs"><button id="rankTab"></button><button id="buyTab"></button></div>
+  <div class="sheet">
+   <section id="rank"><h2 id="rankTitle"></h2><div class="picks" id="list"></div><p id="explain"></p></section>
+   <section id="buys"><h2 id="buyTitle"></h2><div id="items"></div><button id="load"></button><p id="buyInfo" aria-live="polite"></p></section>
+  </div>
+ </section>
+ <footer><span>Deadlock API &nbsp; / &nbsp; 01</span><span class="barcode"></span><div class="flex"><button id="refresh">↻</button><button id="language">EN</button></div></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), params=new URLSearchParams(location.hash.slice(1));
+const embed=params.get('embed')==='1', base='https://api.deadlock-api.com/v1/analytics/';
+document.body.classList.toggle('embed',embed);
+let en=params.get('lang')==='en', data, pairs, heroes, me, vs, purchases=false, online=false, refreshing=false, loading=false, current, generation=0;
+const say=(ru,eng)=>en?eng:ru, names=h=>en?h.name:h.ru, fmt=n=>n.toLocaleString(en?'en-US':'ru-RU');
+const pct=r=>r?(100*r[0]/r[1]).toFixed(1)+'%':'—';
+const valid=(w,n,min)=>Number.isSafeInteger(w)&&Number.isSafeInteger(n)&&n>=min&&w>=0&&w<=n;
+const cacheKey='signal:1:';
+function read(key){try{const v=JSON.parse(localStorage.getItem(cacheKey+key));if(v&&Date.now()>=v.time&&Date.now()-v.time<3600000)return v.value}catch{}return null}
+function keep(key,value){try{localStorage.setItem(cacheKey+key,JSON.stringify({time:Date.now(),value}))}catch{}}
+async function get(url){
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),20000);
+ try{const r=await fetch(url,{signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error(String(r.status));return await r.json()}finally{clearTimeout(timer)}
+}
+function lower([w,n]){const p=w/n,z=1.96;return (p+z*z/(2*n)-z*Math.sqrt((p*(1-p)+z*z/(4*n))/n))/(1+z*z/n)}
+function row(parent,name,number,rate,action){
+ const line=document.createElement(action?'button':'div');line.className=action?'':'order';line.textContent=name;
+ if(action)line.onclick=action;
+ const count=document.createElement('b'),result=document.createElement('i');count.textContent=fmt(number);result.textContent=rate;line.append(count,result);parent.append(line)
+}
+function draw(){
+ document.documentElement.lang=en?'en':'ru';el('brand').textContent=say('Сигнал','Signal');el('issue').textContent=say('Бюро встреч   /   01','Matchup bureau   /   01');
+ el('language').textContent=en?'RU':'EN';el('refresh').textContent=say('↻ Сводка','↻ Update');el('refresh').disabled=refreshing;
+ el('status').textContent=refreshing?say('Запрос…','Updating…'):online?say('API · за 30 дней','API · 30 days'):say('Срез · ','Snapshot · ')+data.fetched.slice(0,10);
+ el('status').toggleAttribute('data-off',!online);
+ el('your').textContent=say('Твой герой','Your hero');el('their').textContent=say('На линии против','Lane opponent');el('flip').title=say('Поменять местами','Swap sides');
+ for(const side of ['me','vs']){
+  const select=el(side), mine=side==='me';select.replaceChildren();
+  for(const h of heroes){const opt=new Option(names(h),h.id,false,h.id===(mine?me:vs));opt.disabled=h.id===(mine?vs:me);select.add(opt)}
+ }
+ const r=pairs[me]?.[vs];el('left').textContent=pct(r);el('right').textContent=r?pct([r[1]-r[0],r[1]]):'—';
+ el('count').textContent=r?fmt(r[1])+say(' игр',' games'):say('Нет данных','No sample');el('rail').style.width=r?pct(r):'50%';el('rail').parentElement.hidden=!r;
+ el('caption').textContent=say('Победы в матче · одна линия · 30 дней','Match wins · same lane · 30 days');
+ el('rankTab').textContent=say('Контрпики','Counters');el('buyTab').textContent=say('Покупки','Items');
+ el('rankTab').classList.toggle('on',!purchases);el('buyTab').classList.toggle('on',purchases);
+ el('rank').hidden=embed&&purchases;el('buys').hidden=embed&&!purchases;
+ el('rankTitle').textContent=say('I   /   Контрпики · ','I   /   Picks into ')+names(heroes.find(h=>h.id===vs));el('list').replaceChildren();
+ heroes.filter(h=>pairs[h.id]?.[vs]).sort((a,b)=>lower(pairs[b.id][vs])-lower(pairs[a.id][vs])||a.id-b.id).slice(0,3).forEach((h,i)=>{
+  const rec=pairs[h.id][vs];row(el('list'),'0'+(i+1)+'  '+names(h),rec[1],pct(rec),()=>choose(h.id,vs));
+ });
+ el('explain').textContent=say('От 200 матчей. Сортировка по нижней границе Уилсона (95%). Выбери героя для сравнения.','200+ matches. Ranked by Wilson lower bound (95%). Select a hero to compare.');
+ el('buyTitle').textContent=say('II   /   Покупки для этой пары','II   /   Items in this matchup');drawItems();
+}
+function drawItems(){
+ el('items').replaceChildren();el('load').disabled=loading;el('load').hidden=Array.isArray(current);
+ el('load').textContent=loading?say('Запрашиваем…','Loading…'):say('Запросить покупки  →','Fetch purchases  →');
+ if(!Array.isArray(current)){
+  el('buyInfo').textContent=current==='error'?say('Нет ответа API. Повтори позже.','API unavailable. Retry later.'):say('Запрос только для двух выбранных героев. Без Steam ID.','Uses the selected hero pair only. No Steam ID.');return;
+ }
+ const target=heroes.find(h=>h.id===vs), choices=target.answers.map(name=>[name,data.items[name]]).filter(([,item])=>item);
+ const ranked=choices.map(([name,item])=>({name,item,r:current.find(x=>x.item_id===item.id)})).filter(x=>x.r).sort((a,b)=>b.r.matches-a.r.matches).slice(0,3);
+ for(const {name,item,r} of ranked)row(el('items'),en?name:item.ru,r.matches,pct([r.wins,r.matches]));
+ el('buyInfo').textContent=ranked.length?say('Частые контрпокупки за 30 дней: число матчей и доля побед. Это не оценка эффекта предмета.','Frequent counter buys in 30 days: games and win rate. This does not measure item impact.'):say('Нет контрпредметов с выборкой от 50 матчей.','No matching counters with 50+ games.');
+}
+function choose(a,b){if(a===b)return;generation++;me=a;vs=b;loading=false;current=read('items:'+a+':'+b);draw()}
+async function fetchItems(){
+ if(loading)return;const token=++generation;loading=true;drawItems();
+ try{
+  const d=await get(base+'item-stats?hero_id='+me+'&enemy_hero_ids='+vs+'&same_lane_filter=true&min_matches=50');
+  if(token!==generation)return;
+  if(!Array.isArray(d)||!d.every(r=>Number.isSafeInteger(r.item_id)&&valid(r.wins,r.matches,50)))throw Error('items');
+  current=d.map(({item_id,wins,matches})=>({item_id,wins,matches}));keep('items:'+me+':'+vs,current)
+ }catch{if(token===generation)current='error'}finally{if(token===generation){loading=false;drawItems()}}
+}
+async function refresh(){
+ if(refreshing)return;refreshing=true;draw();
+ try{
+  const rows=await get(base+'hero-counter-stats?same_lane_filter=true&min_matches=200');
+  const next={},ids=new Set(heroes.map(h=>h.id));
+  for(const r of rows){const a=r.hero_id,b=r.enemy_hero_id;if(!ids.has(a)||!ids.has(b)||a===b)continue;
+   if(!valid(r.wins,r.matches_played,200)||next[a]?.[b])throw Error('pair');
+   if(!next[a])next[a]={};next[a][b]=[r.wins,r.matches_played];
+  }
+  if(heroes.some(h=>Object.keys(next[h.id]||{}).length<(heroes.length-1)*.9))throw Error('partial');
+  pairs=next;online=true;keep('matrix:'+data.fetched,next);
+ }catch{pairs=data.pairs;online=false}finally{refreshing=false;draw()}
+}
+async function start(){
+ data=await get('./signal.json');if(data.schema!==1)throw Error('schema');heroes=Object.entries(data.heroes).map(([name,h])=>({name,...h})).sort((a,b)=>a.name.localeCompare(b.name));
+ const find=id=>heroes.find(h=>h.id===Number(id));me=(find(params.get('me'))||heroes[0]).id;
+ const target=find(params.get('vs'));vs=target&&target.id!==me?target.id:heroes.find(h=>h.id!==me).id;
+ const cached=read('matrix:'+data.fetched);pairs=cached||data.pairs;online=!!cached;
+ el('me').onchange=e=>choose(+e.target.value,vs);el('vs').onchange=e=>choose(me,+e.target.value);el('flip').onclick=()=>choose(vs,me);
+ el('language').onclick=()=>{en=!en;draw()};el('load').onclick=fetchItems;el('refresh').onclick=refresh;
+ el('rankTab').onclick=()=>{purchases=false;draw()};el('buyTab').onclick=()=>{purchases=true;draw()};
+ el('board').hidden=false;choose(me,vs);if(!cached)refresh();
+}
+start().catch(()=>{el('fatal').textContent=say('Не удалось открыть signal.json. Размести его рядом с signal.html.','Cannot read signal.json. Publish it next to signal.html.')});
+</script>
+</html>
